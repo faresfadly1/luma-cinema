@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CinemaPreview, type PreviewStage } from './CinemaPreview';
 import { getSeats, halls, seatMeasurements, type Hall, type Seat } from './geometry';
 import { cinemaFilms } from './films';
+import { listingDate, showsFor } from './schedule';
 
 type Film = {
   id: string;
@@ -21,15 +22,7 @@ const films: Film[] = cinemaFilms.map(({ poster, ...film }) => ({ ...film, image
 const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '');
 const storageKey = 'luma-bookings-v1';
 const tokenKey = 'luma-visitor-token';
-const sourceScheduleDate = '2026-11-26';
-const demoShows: Record<string, Show[]> = Object.fromEntries(films.map((film) => [film.id, film.showtimes.map((time) => ({
-  id: `${film.id}-20261126-${time.replace(':', '')}`,
-  movieId: film.id,
-  date: sourceScheduleDate,
-  time,
-  hallId: 'standard',
-  price: 240,
-}))]));
+const demoShows: Record<string, Show[]> = Object.fromEntries(films.map((film) => [film.id, showsFor(listingDate).filter((show) => show.movieId === film.id)]));
 
 function token() {
   let value = localStorage.getItem(tokenKey);
@@ -323,7 +316,7 @@ export default function App() {
   const bookScreen = <main className={`booking-screen ${previewStage === 'seated' ? 'is-seated' : ''} ${previewStage === 'moving' || previewStage === 'returning' ? 'is-traveling' : ''}`}>
     <div className="booking-topline"><button className="back-link" onClick={goHome}>← Films</button><p className="eyebrow">YOUR NIGHT AT LUMA</p></div>
     <div className="booking-columns">
-      <aside className="film-column"><div className="selected-film-art"><img src={film.image} alt={`${film.title} official poster`}/><span>{film.score ? `RATING ${film.score}` : 'RATING NOT LISTED'} <i>·</i> {film.runtime}</span></div><div className="selected-film-title"><p className="eyebrow">NOW SHOWING · ANKAMALL</p><h1>{film.title}</h1><p>{film.englishTitle || film.genre}</p></div><div className="showtime-picker"><div className="mini-heading"><h2>Choose a showtime</h2><span>26 NOV · TRT</span></div>{showtimeList}</div></aside>
+      <aside className="film-column"><div className="selected-film-art"><img src={film.image} alt={`${film.title} official poster`}/><span>{film.score ? `RATING ${film.score}` : 'RATING NOT LISTED'} <i>·</i> {film.runtime}</span></div><div className="selected-film-title"><p className="eyebrow">NOW SHOWING · ANKAMALL</p><h1>{film.title}</h1><p>{film.englishTitle || film.genre}</p></div><div className="showtime-picker"><div className="mini-heading"><h2>Choose a showtime</h2><span>{API ? 'TRT' : '26 NOV · TRT'}</span></div>{showtimeList}</div></aside>
       <section className="seats-column"><div className="seat-column-heading"><div><p className="eyebrow">{show ? `${hall.name} · ${hall.format}` : 'CHOOSE YOUR VIEW'}</p><h2>{show ? previewStage === 'seated' ? `Your view · ${seat.row}${seat.number}` : 'Choose your seat' : 'Find your seat'}</h2></div>{show && previewStage === 'map' && <span className="seat-count">{occupied.length} SEATS TAKEN</span>}</div>
         {show ? <>{API && availabilityStatus !== 'ready' && retryBox('availability')}{seatMap}<p className="seat-note">Row A is closest to the screen <span>·</span> Select any available seat</p></> : <div className="map-placeholder"><div className="placeholder-arc"/><span>Select a showtime to open the seat map</span></div>}
       </section>
