@@ -36,7 +36,7 @@ The Standard and IMAX demo halls have separate configurations. The browser demo 
 
 The public demo runs in browser mode. In shared mode the database allows each seat only once per showtime, so a second booking of the same seat is refused with a `409` response.
 
-**Shared mode needs new sample data before it can be used with the current catalog.** `db:seed` still adds the three fictional films of the first version (*Distant Sun*, *Night Ferry*, *Blue Hour*), so the 15 films on the page have no showtimes in this mode.
+Both modes use the same 15 films and times from `src/films.ts`. The listing is for 26 November 2026, and the API only returns future showtimes, so `db:seed` adds the same times for the next four days. Run it again when those days are over. Older databases may still contain the three fictional films of the first version; the page does not show them.
 
 ## Run it locally
 
@@ -74,11 +74,12 @@ For the optional API you also need PostgreSQL:
 
 ```bash
 npm run test:geometry
+npm run test:schedule
 npm run build
 npm run api:build
 ```
 
-The seven geometry tests check distances, viewing angles, lateral offset, mirrored seats and rotated screens. On 27 December 2026 all seven passed and both builds succeeded. The 3D scene, the booking flow and the API have no automated tests, and the GitHub workflow builds and deploys the site without running the tests.
+The seven geometry tests check distances, viewing angles, lateral offset, mirrored seats and rotated screens. The five schedule tests check that shared mode has the same films and times as the page. On 28 December 2026 all twelve passed and both builds succeeded. The 3D scene, the booking flow and the API have no automated tests, and the GitHub workflow builds and deploys the site without running the tests.
 
 ## Explore the code
 
